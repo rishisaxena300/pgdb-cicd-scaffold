@@ -539,20 +539,12 @@ do
 
     echo "Baseline SHA256 is ${BASELINE_SHA}"
 
-
-    # ------------------------------------------------------
-    # Generate forward migration
-    # ------------------------------------------------------
-
     echo "========================================"
     echo "GENERATE FORWARD MIGRATION"
     echo "========================================"
 
-
     FORWARD_FILE="${FORWARD_DIR}/migration.sql"
-
     FORWARD_HASH_FILE="${FORWARD_FILE}.sha256"
-
 
     echo "Forward migration source:"
     echo "Live ${DATABASE}.${SCHEMA}"
@@ -560,21 +552,78 @@ do
     echo "Forward migration destination:"
     echo "${TEMP_DESIRED_DIR}"
 
+    echo "Included schema:"
+    echo "${SCHEMA}"
+
     echo "Forward migration file:"
     echo "${FORWARD_FILE}"
-
 
     pg-schema-diff plan \
       --from-dsn="${DB_DSN}" \
       --to-dir="${TEMP_DESIRED_DIR}" \
+      --include-schema="${SCHEMA}" \
       > "${FORWARD_FILE}"
-
 
     if [ ! -f "${FORWARD_FILE}" ]; then
       echo "ERROR - Forward migration file was not created"
       exit 1
     fi
 
+    # ------------------------------------------------------
+    # Safety check: a schema-specific migration must never
+    # drop an entire schema.
+    # ------------------------------------------------------
+
+    if grep -qiE \
+      'DROP[[:space:]]+SCHEMA([[:space:]]+IF[[:space:]]+EXISTS)?[[:space:]]+' \
+      "${FORWARD_FILE}"
+    then
+      echo "ERROR - Forward migration attempts to drop a schema"
+      echo "Database=${DATABASE}"
+      echo "Schema=${SCHEMA}"
+      echo "Migration file=${FORWARD_FILE}"
+
+      grep -niE \
+        'DROP[[:space:]]+SCHEMA([[:space:]]+IF[[:space:]]+EXISTS)?[[:space:]]+' \
+        "${FORWARD_FILE}" \
+        || true
+
+      exit 1
+    fi
+
+    while IFS= read -r OTHER_SCHEMA
+    do
+      if [ -z "${OTHER_SCHEMA}" ]; then
+        continue
+      fi
+
+      if [ "${OTHER_SCHEMA}" = "${SCHEMA}" ]; then
+        continue
+      fi
+
+      if grep -qF \
+        "\"${OTHER_SCHEMA}\"" \
+        "${FORWARD_FILE}"
+      then
+        echo "ERROR - Forward migration references another managed schema"
+        echo "Current schema=${SCHEMA}"
+        echo "Unexpected schema=${OTHER_SCHEMA}"
+        echo "Migration file=${FORWARD_FILE}"
+
+        grep -nF \
+          "\"${OTHER_SCHEMA}\"" \
+          "${FORWARD_FILE}" \
+          || true
+
+        exit 1
+      fi
+
+    done < <(
+      jq -r \
+        --arg database "${DATABASE}" \
+        '.[$database][]' \
+        "${CONFIG_FILE}"
+    )
 
     (
       cd "${FORWARD_DIR}"
@@ -583,7 +632,6 @@ do
         migration.sql \
         > migration.sql.sha256
     )
-
 
     if ! (
       cd "${FORWARD_DIR}"
@@ -597,21 +645,23 @@ do
       exit 1
     fi
 
-
     FORWARD_SHA="$(
       awk '{print $1}' \
         "${FORWARD_HASH_FILE}"
     )"
 
+    if ! [[ "${FORWARD_SHA}" =~ ^[0-9a-fA-F]{64}$ ]]; then
+      echo "ERROR - Invalid forward migration SHA256"
+      echo "SHA256=${FORWARD_SHA}"
+      exit 1
+    fi
 
     echo "Forward migration generated successfully"
     echo "Forward migration SHA256 is ${FORWARD_SHA}"
 
-
     echo "========================================"
     echo "FORWARD MIGRATION SUMMARY"
     echo "========================================"
-
 
     if [ -s "${FORWARD_FILE}" ]; then
       echo "Database schema changes were detected"
@@ -619,7 +669,6 @@ do
     else
       echo "No forward database schema changes were detected"
     fi
-
 
     # ------------------------------------------------------
     # Prepare normalized baseline for rollback planning
@@ -714,20 +763,12 @@ do
 
     echo "Normalized rollback baseline contains SQL DDL only"
 
-
-    # ------------------------------------------------------
-    # Generate rollback migration
-    # ------------------------------------------------------
-
     echo "========================================"
     echo "GENERATE ROLLBACK MIGRATION"
     echo "========================================"
 
-
     ROLLBACK_FILE="${ROLLBACK_DIR}/rollback.sql"
-
     ROLLBACK_HASH_FILE="${ROLLBACK_FILE}.sha256"
-
 
     echo "Rollback migration source:"
     echo "${TEMP_DESIRED_DIR}"
@@ -735,22 +776,84 @@ do
     echo "Rollback migration destination:"
     echo "${TEMP_BASELINE_DIR}"
 
+    echo "Included schema:"
+    echo "${SCHEMA}"
+
     echo "Rollback migration file:"
     echo "${ROLLBACK_FILE}"
-
 
     pg-schema-diff plan \
       --from-dir="${TEMP_DESIRED_DIR}" \
       --to-dir="${TEMP_BASELINE_DIR}" \
       --temp-db-dsn="${DB_DSN}" \
+      --include-schema="${SCHEMA}" \
       > "${ROLLBACK_FILE}"
-
 
     if [ ! -f "${ROLLBACK_FILE}" ]; then
       echo "ERROR - Rollback migration file was not created"
       exit 1
     fi
 
+    # ------------------------------------------------------
+    # Safety check: rollback for one existing managed schema
+    # must not drop an entire schema.
+    # ------------------------------------------------------
+
+    if grep -qiE \
+      'DROP[[:space:]]+SCHEMA([[:space:]]+IF[[:space:]]+EXISTS)?[[:space:]]+' \
+      "${ROLLBACK_FILE}"
+    then
+      echo "ERROR - Rollback migration attempts to drop a schema"
+      echo "Database=${DATABASE}"
+      echo "Schema=${SCHEMA}"
+      echo "Rollback file=${ROLLBACK_FILE}"
+
+      grep -niE \
+        'DROP[[:space:]]+SCHEMA([[:space:]]+IF[[:space:]]+EXISTS)?[[:space:]]+' \
+        "${ROLLBACK_FILE}" \
+        || true
+
+      exit 1
+    fi
+
+    # ------------------------------------------------------
+    # Safety check: rollback for the current schema must not
+    # refer to another configured schema.
+    # ------------------------------------------------------
+
+    while IFS= read -r OTHER_SCHEMA
+    do
+      if [ -z "${OTHER_SCHEMA}" ]; then
+        continue
+      fi
+
+      if [ "${OTHER_SCHEMA}" = "${SCHEMA}" ]; then
+        continue
+      fi
+
+      if grep -qF \
+        "\"${OTHER_SCHEMA}\"" \
+        "${ROLLBACK_FILE}"
+      then
+        echo "ERROR - Rollback migration references another managed schema"
+        echo "Current schema=${SCHEMA}"
+        echo "Unexpected schema=${OTHER_SCHEMA}"
+        echo "Rollback file=${ROLLBACK_FILE}"
+
+        grep -nF \
+          "\"${OTHER_SCHEMA}\"" \
+          "${ROLLBACK_FILE}" \
+          || true
+
+        exit 1
+      fi
+
+    done < <(
+      jq -r \
+        --arg database "${DATABASE}" \
+        '.[$database][]' \
+        "${CONFIG_FILE}"
+    )
 
     (
       cd "${ROLLBACK_DIR}"
@@ -759,7 +862,6 @@ do
         rollback.sql \
         > rollback.sql.sha256
     )
-
 
     if ! (
       cd "${ROLLBACK_DIR}"
@@ -773,21 +875,23 @@ do
       exit 1
     fi
 
-
     ROLLBACK_SHA="$(
       awk '{print $1}' \
         "${ROLLBACK_HASH_FILE}"
     )"
 
+    if ! [[ "${ROLLBACK_SHA}" =~ ^[0-9a-fA-F]{64}$ ]]; then
+      echo "ERROR - Invalid rollback migration SHA256"
+      echo "SHA256=${ROLLBACK_SHA}"
+      exit 1
+    fi
 
     echo "Rollback migration generated successfully"
     echo "Rollback migration SHA256 is ${ROLLBACK_SHA}"
 
-
     echo "========================================"
     echo "ROLLBACK MIGRATION SUMMARY"
     echo "========================================"
-
 
     if [ -s "${ROLLBACK_FILE}" ]; then
       echo "Rollback SQL was generated"
@@ -795,7 +899,6 @@ do
     else
       echo "No rollback SQL is required"
     fi
-
 
     # ------------------------------------------------------
     # Verify complete local schema release
