@@ -1,4 +1,4 @@
-CREATE TABLE "APRA".customer_order (
+﻿CREATE TABLE "APRA".customer_order (
     order_id BIGINT NOT NULL,
     customer_id BIGINT NOT NULL,
     order_number VARCHAR(50) NOT NULL,
@@ -10,8 +10,7 @@ CREATE TABLE "APRA".customer_order (
     CONSTRAINT uk_customer_order_number UNIQUE (order_number, order_date)
 ) PARTITION BY RANGE (order_date);
 
-ALTER TABLE "APRA".customer_order
-    OWNER TO cfs_admin;
 
 GRANT SELECT ON TABLE "APRA".customer_order
     TO bach2_db_plan, bach2_db_deploy;
+
