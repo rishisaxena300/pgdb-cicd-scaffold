@@ -1,4 +1,4 @@
-﻿CREATE TABLE "APRA".customer_order (
+CREATE TABLE "APRA".customer_order (
     order_id BIGINT NOT NULL,
     customer_id BIGINT NOT NULL,
     order_number VARCHAR(50) NOT NULL,
