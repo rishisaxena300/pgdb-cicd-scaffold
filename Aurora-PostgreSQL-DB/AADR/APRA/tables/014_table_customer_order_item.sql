@@ -1,0 +1,1 @@
+CREATE TABLE "APRA".customer_order_item(item_id BIGSERIAL PRIMARY KEY, order_id BIGINT NOT NULL, order_date DATE NOT NULL, product_name VARCHAR(200) NOT NULL, quantity INTEGER NOT NULL, unit_price NUMERIC(12,2) NOT NULL, CONSTRAINT fk_order_item_order FOREIGN KEY(order_id,order_date) REFERENCES "APRA".customer_order(order_id,order_date));
