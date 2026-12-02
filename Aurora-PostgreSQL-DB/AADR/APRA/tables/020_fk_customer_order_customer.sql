@@ -1,1 +1,0 @@
-ALTER TABLE "APRA".customer_order ADD CONSTRAINT fk_customer_order_customer FOREIGN KEY(customer_id) REFERENCES "APRA".customer(customer_id);
