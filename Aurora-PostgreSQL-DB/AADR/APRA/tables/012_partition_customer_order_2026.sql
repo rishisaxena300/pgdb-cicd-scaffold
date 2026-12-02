@@ -6,3 +6,5 @@ CREATE TABLE "APRA".customer_order_2026
 GRANT SELECT ON TABLE "APRA".customer_order_2026
     TO bach2_db_plan, bach2_db_deploy;
 
+
+GRANT SELECT ON TABLE "APRA".customer_order_2026 TO bach2_db_plan, bach2_db_deploy;
