@@ -1,4 +1,5 @@
 CREATE TABLE "MAAS".m07_req_empty (
-    id integer NOT NULL,
+    id     integer     NOT NULL,
+    status varchar(10) NOT NULL,
     CONSTRAINT pk_m07_req_empty PRIMARY KEY (id)
 );

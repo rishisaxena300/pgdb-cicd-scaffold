@@ -1,7 +1,0 @@
-CREATE OR REPLACE PROCEDURE "MAAS".pr_m09_drop()
-LANGUAGE plpgsql
-AS $$
-BEGIN
-    NULL;
-END;
-$$;

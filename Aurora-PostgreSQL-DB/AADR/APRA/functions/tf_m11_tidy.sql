@@ -3,7 +3,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    NEW.name := TRIM(NEW.name);
+    NEW.name := LOWER(TRIM(NEW.name));
     RETURN NEW;
 END;
 $$;
