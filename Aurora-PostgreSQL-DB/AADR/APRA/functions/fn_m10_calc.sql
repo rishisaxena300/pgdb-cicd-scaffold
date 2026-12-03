@@ -1,8 +1,8 @@
-CREATE OR REPLACE FUNCTION "APRA".fn_m10_calc(p_a integer, p_b integer)
+CREATE OR REPLACE FUNCTION "APRA".fn_m10_calc(p_a integer)
 RETURNS integer
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    RETURN p_a * 2 + p_b;
+    RETURN p_a * 2;
 END;
 $$;

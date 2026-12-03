@@ -3,7 +3,7 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    NEW.calc := "MATS".fn_m10_calc(NEW.qty, 1);
+    NEW.calc := "MATS".fn_m10_calc(NEW.qty);
     RETURN NEW;
 END;
 $$;
