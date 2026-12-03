@@ -1,0 +1,5 @@
+INSERT INTO "MAAS".customer_order (order_id, customer_id, order_number, order_status, placed_date) VALUES
+ (1, (SELECT customer_id FROM "MAAS".customer WHERE customer_code='C001'), 'ORD-0001', 'NEW',     '2026-03-01'),
+ (2, (SELECT customer_id FROM "MAAS".customer WHERE customer_code='C002'), 'ORD-0002', 'SHIPPED', '2026-07-15'),
+ (3, (SELECT customer_id FROM "MAAS".customer WHERE customer_code='C003'), 'ORD-0003', 'NEW',     '2027-02-01')
+ON CONFLICT DO NOTHING;

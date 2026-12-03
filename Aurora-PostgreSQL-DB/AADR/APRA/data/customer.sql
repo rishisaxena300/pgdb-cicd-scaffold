@@ -1,5 +1,4 @@
-INSERT INTO "APRA".customer (customer_code, customer_name, email, city) VALUES
- ('C001', 'alice perera', 'ALICE@EXAMPLE.COM', 'kandy'),
- ('C002', 'bob silva',    'bob@example.com',   'galle'),
- ('C003', 'carol fernando','carol@example.com','colombo')
-ON CONFLICT DO NOTHING;
+INSERT INTO "APRA".customer (customer_code, customer_name, city, tier)
+SELECT v.code, v.name, v.city, 'STANDARD'
+FROM (VALUES ('C001','alice perera','kandy'),('C002','bob silva','galle'),('C003','carol fernando','colombo')) AS v(code, name, city)
+WHERE NOT EXISTS (SELECT 1 FROM "APRA".customer c WHERE c.customer_code = v.code);
