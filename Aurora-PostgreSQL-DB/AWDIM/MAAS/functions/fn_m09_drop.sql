@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION "MAAS".fn_m09_drop()
+RETURNS integer
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN 1;
+END;
+$$;

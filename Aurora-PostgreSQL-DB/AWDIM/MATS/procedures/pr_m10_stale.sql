@@ -1,0 +1,7 @@
+CREATE OR REPLACE PROCEDURE "MATS".pr_m10_stale()
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM "MATS".fn_m10_calc(5);
+END;
+$$;

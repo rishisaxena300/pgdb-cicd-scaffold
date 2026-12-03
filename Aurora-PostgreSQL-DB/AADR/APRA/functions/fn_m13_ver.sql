@@ -1,0 +1,8 @@
+CREATE OR REPLACE FUNCTION "APRA".fn_m13_ver()
+RETURNS text
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN 'v1';
+END;
+$$;

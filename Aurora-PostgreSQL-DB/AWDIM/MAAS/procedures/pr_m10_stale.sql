@@ -1,0 +1,7 @@
+CREATE OR REPLACE PROCEDURE "MAAS".pr_m10_stale()
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    PERFORM "MAAS".fn_m10_calc(5);
+END;
+$$;
