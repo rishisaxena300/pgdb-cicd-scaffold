@@ -1,0 +1,5 @@
+﻿-- TBL-02: CREATE TABLE IF NOT EXISTS variant
+CREATE TABLE IF NOT EXISTS "APRA".ts_if_not_exists (
+    id INTEGER PRIMARY KEY,
+    description VARCHAR(100)
+);

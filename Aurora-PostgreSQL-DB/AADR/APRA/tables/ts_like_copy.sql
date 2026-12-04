@@ -1,0 +1,9 @@
+﻿-- TBL-14: Create a new table using LIKE
+CREATE TABLE "APRA".ts_like_copy (
+    LIKE "APRA".ts_like_source
+    INCLUDING DEFAULTS
+    INCLUDING CONSTRAINTS
+    INCLUDING INDEXES
+    INCLUDING IDENTITY
+    INCLUDING GENERATED
+);
