@@ -1,4 +1,4 @@
-﻿-- TBL-13: Change a normal table to a range-partitioned table
+-- TBL-13: Change a normal table to a range-partitioned table
 CREATE TABLE "APRA".ts_partitioned (
     transaction_id INTEGER NOT NULL,
     transaction_date DATE NOT NULL,

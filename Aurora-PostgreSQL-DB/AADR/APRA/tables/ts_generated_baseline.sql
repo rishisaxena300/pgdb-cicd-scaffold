@@ -1,4 +1,4 @@
-﻿-- TBL-16: Add a stored generated column
+-- TBL-16: Add a stored generated column
 CREATE TABLE "APRA".ts_generated_baseline (
     id INTEGER PRIMARY KEY,
     quantity INTEGER NOT NULL,
