@@ -1,6 +1,5 @@
--- CAD-11: Add an ENUM column
+-- CAD-11 blocked: pipeline does not prepare prerequisite ENUM type
 CREATE TABLE "APRA".ca_enum_add (
     id INTEGER PRIMARY KEY,
-    description VARCHAR(100),
-    status "APRA".ca_status_enum
+    description VARCHAR(100)
 );

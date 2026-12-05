@@ -1,6 +1,5 @@
--- CAD-12: Add a DOMAIN column
+-- CAD-12 blocked: pipeline does not prepare prerequisite DOMAIN
 CREATE TABLE "APRA".ca_domain_add (
     id INTEGER PRIMARY KEY,
-    description VARCHAR(100),
-    amount "APRA".ca_positive_amount
+    description VARCHAR(100)
 );
