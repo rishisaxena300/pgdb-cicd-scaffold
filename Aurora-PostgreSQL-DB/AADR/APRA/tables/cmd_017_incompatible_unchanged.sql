@@ -1,5 +1,5 @@
--- CMD-17 isolated for a later commit; keep current baseline unchanged
+-- CMD-17: Incompatible JSONB to INTEGER conversion
 CREATE TABLE "APRA".cmd_incompatible_conversion (
     id INTEGER PRIMARY KEY,
-    value_col JSONB
+    value_col INTEGER
 );
