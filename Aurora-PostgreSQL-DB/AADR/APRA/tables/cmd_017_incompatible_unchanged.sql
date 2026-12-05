@@ -1,5 +1,5 @@
--- CMD-17: Incompatible JSONB to INTEGER conversion
+-- CMD-17 tested separately: incompatible conversion generates invalid rollback cast
 CREATE TABLE "APRA".cmd_incompatible_conversion (
     id INTEGER PRIMARY KEY,
-    value_col INTEGER
+    value_col JSONB
 );
